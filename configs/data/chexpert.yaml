@@ -1,0 +1,17 @@
+_target_: src.data.chexpert.datamodule.CheXpertDataModule
+image_encoder_name: google/vit-base-patch16-224
+data_dir: ${paths.data_dir}/chexpert
+batch_size: 64
+num_workers: 4
+image_mode: RGB
+train_frac: 0.8
+train_transforms:
+  _target_: torchvision.transforms.v2.Compose
+  transforms:
+    - _target_: torchvision.transforms.v2.RandomAffine
+      degrees: 15
+      translate: [0.1, 0.1]
+      scale: [0.9, 1.1]
+    - _target_: torchvision.transforms.v2.ColorJitter
+      brightness: 0.15
+      contrast: 0.15

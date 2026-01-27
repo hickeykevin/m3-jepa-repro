@@ -1,0 +1,84 @@
+# @package _global_
+
+defaults:
+  - override /data: mimic_cxr
+  - override /model: m3_jepa
+  - override /callbacks: [dummy_prob_adjuster, model_checkpoint, early_stopping, recall_metric_callback, collapse_monitoring]
+  - override /logger: many_loggers
+  - override /trainer: ddp
+
+tags: ["mimic_cxr", "m3_jepa", "subset"]
+
+seed: 42
+
+# Data Overrides
+data:
+  # Increased to 64 for better global batch statistics (Target Global BS ~256)
+  # If OOM occurs, revert to 32
+  batch_size: 64 
+  num_workers: 2  # Reduced to debug potential deadlock
+  image_mode: "RGB"
+
+# Model Overrides
+model:
+  vision_encoder_params:
+    name: google/vit-base-patch16-224
+    lora_layers: 4 # set to null and trainable_layers to an int to train 'n' layers from the top
+    lr: 3e-5
+    pretrained: true # set to false to train from scratch
+    trainable_layers: null # set to an int to train that many layers from the top, must set lora_layers to null
+  
+  text_encoder_params:
+    name: bert-base-cased
+    lora_layers: 4
+    lr: 3e-5
+
+  num_experts: 16
+  hidden_size: 768
+  k_expert: 3
+  temperature: 0.07
+  l2_weight: 1.0
+  
+  predictor_optimizer:
+    optimizer:
+      lr: 3e-3
+      weight_decay: 0.01
+    scheduler: null
+
+# Callback Overrides
+callbacks:
+  dummy_prob_adjuster:
+    proxy_tasks: ${model.proxy_tasks}
+
+  recall_metric_callback:
+    recall_ks: [1, 5, 10]
+    dataset_name: "mimic"
+    log_freq: 25
+    max_samples: 16
+  
+  model_checkpoint:
+    monitor: "val/image2text_loss"
+    mode: "min"
+    save_last: True # Good to have for resuming long runs
+    filename: "epoch_{epoch:03d}"
+
+  early_stopping:
+    monitor: "val/image2text_loss"
+    patience: 30
+    mode: "min"
+
+# Trainer Overrides
+trainer:
+  min_epochs: 50     # Ensure we train at least a bit before stopping
+  max_epochs: 200    # Increased to account for smaller epoch size
+  devices: auto
+  precision: bf16-mixed
+  accumulate_grad_batches: 1
+  gradient_clip_val: null
+  # Optional: stabilize gradients if batch size is small
+
+# Logger Overrides
+logger:
+  wandb:
+    group: "mimic_cxr_m3jepa_subset"
+    tags: ${tags}

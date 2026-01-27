@@ -1,0 +1,6 @@
+_target_: src.models.m3_jepa.linear_probe.M3JepaLinearProbe
+backbone_ckpt_path: ???
+num_classes: 14
+lr: 1e-3
+weight_decay: 0.0
+image_encoder_name: google/vit-base-patch16-224

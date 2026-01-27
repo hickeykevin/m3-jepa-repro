@@ -1,0 +1,8 @@
+_target_: src.data.synthetic.datamodule.SyntheticShapesDataModule
+batch_size: 64
+num_workers: 2
+overfit: false
+train_val_test_split:
+    - 0.8
+    - 0.1
+    - 0.1

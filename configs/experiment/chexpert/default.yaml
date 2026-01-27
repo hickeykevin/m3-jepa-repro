@@ -1,0 +1,49 @@
+# @package _global_
+
+# to execute this experiment run:
+# python src/train.py experiment=chexpert_baseline
+
+defaults:
+  - override /data: chexpert
+  - override /model: chexpert_baseline
+  - override /callbacks: default
+  - override /trainer: ddp
+  - override /logger: wandb
+
+# all parameters below will be merged with parameters from default configurations
+# set above
+# this allows you to overwrite everything in experiment config
+
+tags: ["chexpert", "vit", "baseline"]
+
+seed: 12345
+
+trainer:
+  min_epochs: 1
+  max_epochs: 20
+  gradient_clip_val: 0.5
+  accelerator: gpu
+  devices: "auto"
+
+model:
+  lr: 2e-4
+  freeze_encoder: false
+  
+
+data:
+  batch_size: 64
+  num_workers: 8
+
+callbacks:
+  early_stopping:
+    monitor: "val/auroc"
+    patience: 20
+    mode: "max"
+  model_checkpoint:
+    monitor: "val/auroc"
+    mode: "max"
+
+logger:
+  wandb:
+    tags: ${tags}
+    group: "chexpert-baseline"

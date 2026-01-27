@@ -5,6 +5,9 @@
 defaults:
   - default
 
+data:
+  overfit: true
+
 trainer:
   max_epochs: 20
   overfit_batches: 3

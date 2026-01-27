@@ -1,0 +1,2 @@
+collapse_monitoring:
+  _target_: src.callbacks.collapse_monitoring.CollapseMonitoringCallback

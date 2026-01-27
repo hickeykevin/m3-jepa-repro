@@ -1,18 +1,48 @@
+[project]
+name = "m3_jepa_repro"
+version = "0.1.0"
+description = "A reproducible example for M3 JEPA"
+authors = ["Kevin Hickey <khickey@wpi.edu>"]
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1",
+    "hydra-colorlog==1.2.0",
+    "hydra-core==1.3.2",
+    "hydra-optuna-sweeper==1.2.0",
+    "hydra-submitit-launcher>=1.2.0",
+    "jupyter>=1.1.1",
+    "lightning>=2.0.0",
+    "matplotlib>=3.10.8",
+    "pandas>=2.3.3",
+    "peft>=0.17.1",
+    "pre-commit>=4.3.0",
+    "pycocotools>=2.0.10",
+    "pynvml>=13.0.1",
+    "pytest>=8.4.2",
+    "rich>=14.1.0",
+    "rootutils>=1.0.7",
+    "scikit-learn>=1.8.0",
+    "torch>=2.0.0",
+    "torchmetrics>=0.11.4",
+    "torchvision>=0.15.0",
+    "transformers>=4.56.2",
+    "umap-learn>=0.5.9.post2",
+    "wandb[media]>=0.22.1",
+]
+
+
 [tool.pytest.ini_options]
 addopts = [
-  "--color=yes",
-  "--durations=0",
-  "--strict-markers",
-  "--doctest-modules",
+    "--color=yes",
+    "--durations=0",
+    "--strict-markers",
+    "--doctest-modules",
 ]
-filterwarnings = [
-  "ignore::DeprecationWarning",
-  "ignore::UserWarning",
-]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
 log_cli = "True"
-markers = [
-  "slow: slow tests",
-]
+markers = ["slow: slow tests"]
 minversion = "6.0"
 testpaths = "tests/"
 

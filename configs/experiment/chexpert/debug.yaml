@@ -1,0 +1,25 @@
+# @package _global_
+
+# CheXpert Debug Experiment
+# Matches the mimic_cxr/debug logic
+
+defaults:
+  - override /data: chexpert
+  - override /model: chexpert_baseline
+  - override /callbacks: default
+  - override /logger: null
+  - _self_
+
+tags: ["chexpert", "vit", "debug"]
+
+data:
+  batch_size: 32
+  num_workers: 8
+
+model:
+  lr: 2e-4
+  freeze_encoder: false
+
+logger:
+  wandb:
+    group: "chexpert_debug"

@@ -1,0 +1,14 @@
+dummy_prob_adjuster:
+    _target_: src.callbacks.prob_adjuster.DummyProbabilityAdjusterCallback
+    proxy_tasks: ${model.proxy_tasks}
+    task_prob_params:
+        image2text:
+            min_prob: 0.1
+            base_prob: 0.5
+            max_prob: 0.9
+        text2image:
+            min_prob: 0.1
+            base_prob: 0.5
+            max_prob: 0.9
+    adjustment_step: 0.01
+

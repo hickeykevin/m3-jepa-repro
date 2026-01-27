@@ -1,0 +1,6 @@
+recall_metric_callback:
+    _target_: src.callbacks.recall_metric_callback.RecallMetricCallback
+    dataset_name: mimic
+    recall_ks: [1, 5, 10]
+    log_freq: 25
+    max_samples: 16

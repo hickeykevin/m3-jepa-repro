@@ -1,0 +1,47 @@
+# @package _global_
+
+# This experiment configures the VL-JEPA model on the MIMIC-CXR dataset (v2).
+# It uses the lazy-loading datamodule and the simplified RecallAtK callback.
+
+defaults:
+  - override /data: mimic_cxr2
+  - override /model: vl_jepa
+  - override /trainer: ddp
+  - _self_
+
+tags: ["mimic_cxr", "vl_jepa"]
+
+data:
+  batch_size: 16
+  num_workers: 4
+  img_size: 504
+  patch_size: 14
+
+model:
+  predictor_params:
+    predictor_type: "transformer"
+    scheduler: true
+    depth: 4
+  vis_model_params:
+    finetune_n_layers: 8
+  text_model_params:
+    finetune_n_layers: 2
+
+trainer:
+  min_epochs: 1     # Ensure we train at least a bit before stopping
+  max_epochs: 2    # Increased to account for smaller epoch size
+  devices: auto
+  precision: bf16-mixed
+  accumulate_grad_batches: 2
+  gradient_clip_val: null
+  limit_train_batches: 600
+  # limit_val_batches: null
+  enable_checkpointing: false
+  
+
+callbacks:
+  # Metric logging is now handled internally by the LightningModule
+
+logger:
+  wandb:
+    tags: ${tags}

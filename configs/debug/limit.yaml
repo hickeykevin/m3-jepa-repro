@@ -7,6 +7,7 @@ defaults:
 
 trainer:
   max_epochs: 3
-  limit_train_batches: 0.01
-  limit_val_batches: 0.05
-  limit_test_batches: 0.05
+  limit_train_batches: 500
+  limit_val_batches: 500
+  limit_test_batches: 10
+  detect_anomaly: false

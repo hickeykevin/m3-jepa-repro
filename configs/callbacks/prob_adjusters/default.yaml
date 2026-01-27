@@ -1,0 +1,5 @@
+prob_adjuster:
+    _target_: src.callbacks.prob_adjuster.DummyProbabilityAdjusterCallback
+    proxy_tasks:
+        - task3
+        - task4 # placeholders

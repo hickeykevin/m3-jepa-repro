@@ -1,0 +1,7 @@
+_target_: src.models.chexpert_baseline.CheXpertViTClassifier
+image_encoder_name: google/vit-base-patch16-224
+num_classes: 14
+lr: 1e-4
+weight_decay: 0.0
+freeze_encoder: true
+finetune_last_n_layers: null

@@ -1,0 +1,13 @@
+# @package _global_
+
+# Standard DDP debugging config
+# Use this to verify that multi-GPU or multi-process training works
+
+defaults:
+  - limit
+
+trainer:
+  strategy: ddp_find_unused_parameters_true
+  devices: auto 
+  accelerator: auto
+  precision: bf16-mixed

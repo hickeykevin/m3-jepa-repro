@@ -1,0 +1,16 @@
+_target_: src.models.vl_jepa.lightningmodule.MIMIC_JEPA
+embed_dim: 1024
+vis_model_params:
+  name: "facebook/ijepa_vith14_1k"
+  finetune_n_layers: 12
+  lr: 5e-6
+text_model_params:
+  name: "microsoft/BiomedVLP-CXR-BERT-specialized"
+  finetune_n_layers: 0
+  lr: 1e-7
+predictor_params:
+  predictor_type: "llm"
+  scheduler: "linear"
+  lr: 1e-4
+  depth: 12
+scheduler: True

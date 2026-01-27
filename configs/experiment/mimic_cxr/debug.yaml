@@ -1,0 +1,42 @@
+# @package _global_
+
+# This debug experiment inherits from the default MIMIC-CXR setup
+# but specializes the dataloader and callbacks for debugging/overfitting.
+
+defaults:
+  - override /data: mimic_cxr
+  - override /model: m3_jepa
+  - override /callbacks: [dummy_prob_adjuster, recall_metric_callback, collapse_monitoring, moe_monitoring]
+  - override /logger: null
+  - _self_
+
+tags: ["mimic_cxr", "m3_jepa", "debug"]
+
+data:
+  batch_size: 64
+  num_workers: 4
+  image_mode: "RGB"
+  verify_paths_on_init: false
+  overfit: null
+
+model:
+  _target_: src.models.m3_jepa.lightningmodule.LightningM3JEPADebug
+  vision_encoder_params:
+    pretrained: true
+  text_encoder_params:
+    pretrained: true
+
+callbacks:
+  recall_metric_callback:
+    recall_ks: [1, 5, 10]
+    dataset_name: "mimic"
+    log_freq: 10
+    max_samples: 16
+
+trainer:
+  precision: bf16-mixed
+
+logger:
+  wandb:
+    group: "mimic_cxr_debug"
+

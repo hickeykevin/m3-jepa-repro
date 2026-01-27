@@ -1,0 +1,12 @@
+warmup:
+    _target_: src.callbacks.lr_warmup_scheduler.WarmupCosineSchedulerCallback
+    proxy_tasks:
+        - task1
+        - task2 # placeholders
+    task_configs:
+        task1: # replace with real task name
+            warmup_steps: 50 # Enable warmup for 50 steps (pass 0 for no warmup)
+            warmup_start_lr: 1e-3 # Start LR for warmup
+        task2:
+            warmup_steps: 0 # Example: Disable warmup (pass 0), cosine annealing starts immediately
+            warmup_start_lr: 1e-3 # This will be ignored since warmup_epochs is null

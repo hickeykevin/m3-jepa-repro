@@ -1,0 +1,45 @@
+# @package _global_
+
+defaults:
+    - override /data: coco
+    - override /model: m3_jepa
+    - override /callbacks: [dummy_prob_adjuster, recall_metric_callback, collapse_monitoring]
+    - override /logger: wandb
+    - override /trainer: ddp
+
+task_name: train_coco
+tags: ["coco", "m3_jepa"]
+
+data:
+    batch_size: 64
+    num_workers: 4
+
+model:
+    vision_encoder_params:
+        name: facebook/dinov2-small
+        lora_layers: 3
+    text_encoder_params:
+        name: microsoft/phi-1_5
+        lora_layers: 3
+    num_experts: 12
+    hidden_size: 2048
+    k_expert: 4
+    use_manual_gradient_clip: true
+    predictor_optimizer:
+        optimizer:
+            lr: 1.5e-4
+            weight_decay: 0.005
+        scheduler:
+            warmup_steps: 0
+
+callbacks:
+    recall_metric_callback:
+        dataset_name: coco
+        recall_ks: [1, 5, 10]
+        log_freq: 10
+        max_samples: 16
+
+logger:
+    wandb:
+        project: mm-jepa
+        group: "coco_m3jepa"

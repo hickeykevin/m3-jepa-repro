@@ -1,0 +1,81 @@
+# @package _global_
+
+# to execute this experiment run:
+# python train.py experiment=flickr/m3_jepa
+
+defaults:
+  - override /data: flickr
+  - override /model: m3_jepa
+  - override /callbacks: [dummy_prob_adjuster, model_checkpoint, early_stopping, recall_metric_callback, collapse_monitoring]
+  - override /logger: many_loggers
+  - override /trainer: ddp
+
+task_name: "m3_jepa_flickr"
+
+tags: ["m3_jepa", "flickr"]
+
+train: True
+test: True
+
+data:
+  batch_size: 64
+  num_workers: 8
+  image_encoder_name: ${model.vision_encoder_params.name}
+  image_size: ${model.vision_encoder_params.image_size}
+
+model:
+  vision_encoder_params:
+    name: google/vit-base-patch16-224
+    lora_layers: 4
+    lr: 2e-4
+  text_encoder_params:
+    name: bert-base-cased
+    lora_layers: 4
+    lr: 2e-4
+
+  num_experts: 16
+  hidden_size: 2048
+  k_expert: 3
+  use_manual_gradient_clip: true
+  temperature: 0.07
+  l2_weight: 0.5
+  
+  predictor_optimizer:
+    optimizer:
+      weight_decay: 0.05
+    scheduler:
+      warmup_steps: 2000
+
+# Callback Overrides
+callbacks:
+  dummy_prob_adjuster:
+    proxy_tasks: ${model.proxy_tasks}
+
+  recall_metric_callback:
+    dataset_name: "flickr"  # Use 1-to-1 mapping strategy (same as COCO)
+    recall_ks: [1, 5, 10]
+    log_freq: 5
+    max_samples: 16
+    
+  
+  model_checkpoint:
+    monitor: "val/image2text_loss"
+    mode: "min"
+    save_last: True # Good to have for resuming long runs
+    filename: "epoch_{epoch:03d}"
+
+  early_stopping:
+    monitor: "val/image2text_loss"
+    patience: 30
+    mode: "min"
+
+trainer:
+  min_epochs: 1
+  max_epochs: 20
+  devices: auto
+  precision: bf16-mixed
+
+logger:
+  wandb:
+    tags: ${tags}
+    group: "m3_jepa_flickr"

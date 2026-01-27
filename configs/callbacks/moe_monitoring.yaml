@@ -1,0 +1,3 @@
+moe_monitoring:
+  _target_: src.utils.metrics.MoEMonitoringCallback
+  log_prefix: "moe/"

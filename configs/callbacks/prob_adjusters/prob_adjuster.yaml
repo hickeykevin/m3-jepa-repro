@@ -1,0 +1,15 @@
+prob_adjuster:
+    _target_: src.callbacks.prob_adjuster.ProbabilityAdjusterCallback
+    proxy_tasks:
+        - task1
+        - task2 # placeholders
+    task_prob_params:
+        task1:
+            min_prob: 0.1
+            base_prob: 0.5
+            max_prob: 0.9
+        task2:
+            min_prob: 0.1
+            base_prob: 0.5
+            max_prob: 0.9
+    adjustment_step: 0.01

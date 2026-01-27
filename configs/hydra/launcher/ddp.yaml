@@ -1,0 +1,17 @@
+
+_target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
+submitit_folder: ${hydra.sweep.dir}/.submitit/%j
+timeout_min: 600
+cpus_per_task: 4
+gpus_per_node: 2
+tasks_per_node: 2
+mem_gb: 36sq
+nodes: 1
+name: ${task_name}
+partition: "short"
+signal_delay_s: 120
+max_num_timeout: 0
+additional_parameters:
+  constraint: "H200"
+array_parallelism: 256
+setup: []

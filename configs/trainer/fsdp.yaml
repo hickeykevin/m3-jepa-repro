@@ -1,0 +1,32 @@
+defaults:
+    - default
+
+# FSDP strategy optimized for M3-JEPA model
+strategy:
+    _target_: lightning.pytorch.strategies.FSDPStrategy
+    # Start with FULL_SHARD for maximum memory savings
+    sharding_strategy: FULL_SHARD
+    # Disable CPU offload initially (enable if you need more memory)
+    cpu_offload: false
+    # Enable activation checkpointing for transformer layers
+    activation_checkpointing_policy:
+        - _target_: torch.nn.TransformerEncoderLayer
+        - _target_: torch.nn.TransformerDecoderLayer
+        - _target_: torch.nn.Linear
+    # Auto-wrap policy - FSDP will manage these large layers
+    auto_wrap_policy:
+        - _target_: torch.nn.TransformerEncoderLayer
+        - _target_: torch.nn.TransformerDecoderLayer
+        - _target_: torch.nn.Linear
+    # Use sharded checkpointing for large models
+    state_dict_type: "sharded"
+    # Let Lightning handle mixed precision
+    mixed_precision: null
+
+accelerator: gpu
+devices: 4
+num_nodes: 1
+sync_batchnorm: True
+
+# Use 16-mixed for compatibility, or bf16 if your hardware supports it
+precision: 16-mixed

@@ -1,0 +1,9 @@
+_target_: src.data.flickr.datamodule.FlickrDataModule
+data_dir: ${paths.data_dir}flickr/
+batch_size: 32
+num_workers: 8
+pin_memory: True
+image_encoder_name: facebook/dinov2-small
+image_size: null
+train_val_test_split: [0.8, 0.1, 0.1]
+seed: 42

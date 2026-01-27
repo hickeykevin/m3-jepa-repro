@@ -1,0 +1,36 @@
+_target_: src.data.mimic_cxr_subset.datamodule.MimicCxrDataModule
+image_encoder_name: ${model.image_encoder_name}
+metadata_csv: data/mimic-cxr_subset/mimic-cxr-dataset/metadata.csv
+reports_root: data/mimic-cxr_subset/mimic-cxr-dataset/mimic-cxr-reports
+images_root: data/mimic-cxr_subset/mimic-cxr-dataset/official_data_iccv_final
+batch_size: 32
+num_workers: 4
+split_col: null
+train_frac: 0.8
+val_frac: 0.1
+test_frac: 0.1
+seed: 42
+overfit: null
+verify_paths_on_init: true
+fail_on_missing: true
+image_mode: "RGB"
+prefer_image_exts: [".png", ".jpg", ".jpeg", ".dcm"]
+persistent_workers: true
+pin_memory: false
+verbose: true
+train_transforms:
+  _target_: torchvision.transforms.v2.Compose
+  transforms:
+    - _target_: torchvision.transforms.v2.RandomResizedCrop
+      size: ${model.image_size}
+      scale: [0.6, 1.0]
+      ratio: [0.75, 1.333]
+    - _target_: torchvision.transforms.v2.RandomHorizontalFlip
+      p: 0.5
+    - _target_: torchvision.transforms.v2.RandomAffine
+      degrees: 15
+      translate: [0.1, 0.1]
+      scale: [0.9, 1.1]
+    - _target_: torchvision.transforms.v2.ColorJitter
+      brightness: 0.2
+      contrast: 0.2

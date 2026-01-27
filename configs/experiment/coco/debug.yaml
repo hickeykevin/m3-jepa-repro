@@ -1,0 +1,36 @@
+# @package _global_
+
+# This debug experiment inherits from the default COCO setup
+# but specializes the dataloader and callbacks for debugging/overfitting.
+
+defaults:
+  - override /experiment/coco: default
+  - override /callbacks: [dummy_prob_adjuster, recall_metric_callback, collapse_monitoring]
+  - override /logger: null
+  - _self_
+
+tags: ["coco", "m3_jepa", "debug"]
+
+data:
+  # Debug setting: allow overfitting to a small subset
+  batch_size: 32
+  num_workers: 2 
+
+model:
+  _target_: src.models.m3_jepa.debug_m3jepa.LightningM3JEPADebug
+  use_manual_gradient_clip: true
+  vision_encoder_params:
+    pretrained: false
+  text_encoder_params:
+    pretrained: true
+
+callbacks:
+  recall_metric_callback:
+    dataset_name: coco
+    recall_ks: [1, 5, 10]
+    log_freq: 10
+    max_samples: 16
+
+logger:
+  wandb:
+    group: "coco_debug"

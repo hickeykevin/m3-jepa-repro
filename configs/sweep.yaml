@@ -1,0 +1,69 @@
+# sweep.yaml
+# A Weights & Biases sweep configuration for your Hydra project.
+
+# W&B project and entity configuration
+name: m3_jepa_hyperparameter_sweep_mimic
+project: mm-jepa
+entity: hickeykevin # <-- IMPORTANT: Replace with your W&B username or team name
+
+# 1. The program to run.
+program: src/train.py
+
+# 2. The hyperparameter search strategy.
+# Options include: bayes, random, grid
+method: bayes
+
+# 3. The metric to optimize.
+# IMPORTANT: Change "val/loss" to the actual name of the metric you want
+# to track and optimize. Check your LightningModule for the exact name.
+metric:
+    name: "sweep_metric"
+    goal: maximize # Use "maximize" if a higher value is better (e.g., for accuracy)
+
+# 4. The hyperparameters to sweep over.
+# The names must match the dot-path in your Hydra config.
+parameters:
+    # Model Hyperparameters
+    model.dropout_rate:
+        distribution: uniform
+        min: 0.1
+        max: 0.4
+    model.lora_layers:
+        values: [0, 1, 2]
+    model.num_experts:
+        values: [6, 8, 12, 16, 20, 24]
+    model.k_expert:
+        values: [2, 4, 6]
+    model.hidden_size:
+        values: [512, 1024, 2048]
+    model.temperature:
+        values: [0.03, 0.05, 0.07]
+    model.vision_encoder_lr:
+        values: [1e-5, 1e-4]
+    model.text_encoder_lr:
+        values: [1e-5, 1e-4]
+
+    # Optimizer Hyperparameters`
+    model.predictor_optimizer.optimizer.lr:
+        distribution: log_uniform_values
+        min: 1.0e-5
+        max: 1.0e-3
+    model.predictor_optimizer.scheduler.warmup_steps:
+        values: [500, 1000, 2000]
+    model.predictor_optimizer.scheduler.warmup_start_lr:
+        values: [1.0e-6, 1.0e-5]
+    model.predictor_optimizer.scheduler.cosine_T_max:
+        values: [0, 1]
+    model.predictor_type:
+        values: [mmoe_mlp, mlp]
+    
+
+# 5. Command structure for Hydra compatibility.
+# This ensures that wandb passes arguments like "model.dropout_rate=0.1"
+# instead of "--model.dropout_rate 0.1", which is what Hydra expects.
+command:
+    - ${env}
+    - python
+    - ${program}
+    - experiment=synthetic/m3_jepa_test # Your base experiment config
+    - ${args_no_hyphens}

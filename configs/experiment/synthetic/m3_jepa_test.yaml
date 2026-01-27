@@ -1,0 +1,129 @@
+# @package _global_
+
+# to execute this experiment run:
+# python train.py experiment=example
+
+defaults:
+    - override /data: synthetic
+    - override /model: m3_jepa
+    - override /callbacks: none
+    - override /logger: none
+
+task_name: train
+tags:
+    - dev
+train: true
+test: false
+ckpt_path: null
+seed: 42
+compile: false
+data:
+    _target_: src.data.synthetic.datamodule.SyntheticShapesDataModule
+    batch_size: 64
+    num_workers: 2
+    overfit: false
+    train_val_test_split:
+        - 0.8
+        - 0.1
+        - 0.1
+model:
+    _target_: src.models.m3_jepa.lightningmodule.LightningM3JEPA
+    vision_encoder_params:
+        name: microsoft/resnet-18
+        lora_layers: 1
+        lr: 1e-4
+    text_encoder_params:
+        name: bert-base-cased
+        lora_layers: 1
+        lr: 1e-4
+
+    num_experts: 16
+    hidden_size: 2048
+    k_expert: 6
+    dropout_rate: 0.1
+    predictor_type: mmoe_mlp
+    proxy_tasks: ${proxy_tasks}
+    recall_ks:
+        - 1
+        - 5
+        - 10
+    use_manual_gradient_clip: true
+    temperature: 0.07
+    predictor_optimizer:
+        optimizer:
+            _target_: torch.optim.Adam
+            lr: 0.0002
+            weight_decay: 0.0001
+            _partial_: true
+        scheduler:
+            _target_: src.utils.scheduler.WarmupThenCosineLR
+            _partial_: true
+            warmup_steps: 0
+            warmup_start_lr: 0.0001
+            target_lr: ${model.predictor_optimizer.optimizer.lr}
+            cosine_T_max: 0
+            cosine_eta_min: 5.5e-06
+            last_epoch: -1
+    ipe_scale: 1.0
+callbacks:
+    prob_aduster:
+        _target_: src.callbacks.prob_adjuster.DummyProbabilityAdjusterCallback
+        task_prob_params:
+            image2text:
+                min_prob: 0.1
+                base_prob: 0.5
+                max_prob: 0.9
+            text2image:
+                min_prob: 0.1
+                base_prob: 0.5
+                max_prob: 0.9
+        adjustment_step: 0.01
+    recall_metric_callback:
+        _target_: src.callbacks.recall_metric_callback.RecallMetricCallback
+        dataset_name: synthetic
+        recall_ks: [1, 5, 10]
+        log_freq: 25
+        max_samples: 16
+logger:
+    wandb:
+        _target_: lightning.pytorch.loggers.wandb.WandbLogger
+        save_dir: ${paths.output_dir}
+        offline: false
+        id: null
+        anonymous: null
+        project: mm-jepa
+        log_model: false
+        prefix: ""
+        group: ""
+        tags: [synthetic, m3_jepa]
+        job_type: ""
+trainer:
+    _target_: lightning.pytorch.trainer.Trainer
+    default_root_dir: ${paths.output_dir}
+    min_epochs: 1
+    max_epochs: 25
+    accelerator: gpu
+    devices: 1
+    check_val_every_n_epoch: 1
+    deterministic: false
+    enable_checkpointing: false
+    strategy: auto
+    precision: bf16-mixed
+    num_nodes: 1
+    sync_batchnorm: true
+    # limit_train_batches: 100
+    # limit_val_batches: 100
+    # limit_test_batches: 100
+paths:
+    root_dir: ${oc.env:PROJECT_ROOT}
+    data_dir: ${paths.root_dir}/data/
+    log_dir: ${paths.root_dir}/logs/
+    output_dir: ${hydra:runtime.output_dir}
+    work_dir: ${hydra:runtime.cwd}
+extras:
+    ignore_warnings: false
+    enforce_tags: true
+    print_config: true
+proxy_tasks:
+    - text2image
+    - image2text

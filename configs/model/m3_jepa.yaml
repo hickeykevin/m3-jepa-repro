@@ -1,0 +1,40 @@
+_target_: src.models.m3_jepa.lightningmodule.LightningM3JEPA
+
+vision_encoder_params:
+  name: google/vit-base-patch16-224
+  lora_layers: 3
+  trainable_layers: null
+  lr: 1e-4
+  pretrained: true
+  image_size: 224
+
+text_encoder_params:
+  name: bert-base-cased
+  lora_layers: 3
+  trainable_layers: null
+  lr: 1e-4
+  pretrained: true
+
+num_experts: 8
+hidden_size: 512
+k_expert: 2
+dropout_rate: 0.1
+predictor_type: mmoe_mlp
+temperature: 0.03
+l2_weight: 1.0
+cl_weight: 1.0
+
+proxy_tasks:
+  - text2image
+  - image2text
+
+predictor_optimizer:
+  optimizer:
+    _target_: torch.optim.AdamW
+    lr: 0.0002
+    weight_decay: 0.0001
+    _partial_: true
+  scheduler:
+    warmup_steps: 0
+    warmup_start_lr: 1e-6
+    cosine_eta_min: 1e-6
